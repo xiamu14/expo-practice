@@ -1,98 +1,111 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import React, { useMemo, useState } from "react";
+import { Button, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Modal } from "react-native-reanimated-modal";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export const baseStyles = StyleSheet.create({
+  container: {
+    backgroundColor: "white",
+    padding: 20,
+    margin: 30,
+    borderRadius: 15,
+    gap: 10,
+    textAlign: "center",
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 700,
+    textAlign: "center",
+  },
+  description: { textAlign: "center", fontWeight: 400, lineHeight: 20 },
+  buttonGroup: {
+    gap: 10,
+    marginTop: 5,
+  },
+});
+const HomeScreen = () => {
+  const [visible, setVisible] = useState(false);
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const insets = useSafeAreaInsets();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const containerStyles = useMemo<ViewStyle[]>(
+    () => [
+      baseStyles.container,
+      styles.container,
+      {
+        paddingBottom: insets.bottom > 30 ? insets.bottom : 30,
+      },
+    ],
+    [insets.bottom]
   );
-}
+
+  return (
+    <GestureHandlerRootView>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Button title="Show Modal" onPress={() => setVisible(true)} />
+
+        <Modal
+          visible={visible}
+          swipe={{ directions: ["down"], threshold: 150 }}
+          style={styles.root}
+          animation={{ type: "slide", duration: 300 }}
+          onBackdropPress={() => {
+            setVisible(false);
+          }}
+        >
+          <StatusBar style="light" animated />
+
+          <View style={containerStyles}>
+            <View style={styles.content}>
+              <Text style={styles.emoji}>👋</Text>
+              <Text style={baseStyles.title}>Bottom Half Example</Text>
+              <Text style={baseStyles.description}>
+                This modal appears at the bottom half of the screen. It is
+                designed to be used for quick actions or additional information
+                without taking up the entire screen.
+              </Text>
+            </View>
+            <Button
+              title="Close"
+              onPress={() => {
+                setVisible(false);
+                router.push("/popover");
+              }}
+            />
+          </View>
+        </Modal>
+      </View>
+    </GestureHandlerRootView>
+  );
+};
+
+export default HomeScreen;
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  root: { justifyContent: "flex-end" },
+  grabWrapper: {
+    paddingTop: 50,
+    paddingBottom: 8,
+    alignItems: "center",
+    opacity: 0.5,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  grap: {
+    backgroundColor: "white",
+    height: 6,
+    width: 40,
+    borderRadius: 3,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  container: {
+    justifyContent: "center",
+    padding: 30,
+    margin: 0,
+    borderRadius: 24,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
   },
+  content: { marginVertical: 20, gap: 10 },
+  emoji: { textAlign: "center", fontSize: 48, marginBottom: 10 },
 });
